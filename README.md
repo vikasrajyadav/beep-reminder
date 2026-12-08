@@ -106,7 +106,7 @@ flutter run --release
 4. Select `ios/Runner/BeepSettings.swift` and, in the File inspector under
    Target Membership, also tick the watch target.
 5. Watch target > General: set Minimum Deployments to watchOS 10, and Version
-   and Build to match Runner (1.0.1 and 2). Choose your Team under Signing.
+   and Build to match Runner (1.0.2 and 3). Choose your Team under Signing.
 6. Runner target > Build Phases: drag **Embed Watch Content** above
    **Thin Binary** (otherwise Xcode reports a dependency cycle).
 7. In the watch target's `Assets.xcassets` > AppIcon, drag in
