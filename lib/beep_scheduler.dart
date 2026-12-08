@@ -16,6 +16,7 @@ import 'beep_settings.dart';
 /// Swift, so that the watch can change settings while the app is closed.
 class BeepScheduler {
   static const _ios = MethodChannel('beep/ios');
+  static const _androidApp = MethodChannel('beep/android');
   static const _prefsKey = 'beepSettings';
 
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -112,19 +113,18 @@ class BeepScheduler {
     }
   }
 
-  /// Plays a sound right now. Returns false without notification permission.
+  /// Plays a sound right now. Returns false if iOS notifications are off.
   Future<bool> test(BeepSettings settings, BeepSound sound) async {
-    if (!await requestPermission()) return false;
     if (Platform.isIOS) {
+      if (!await requestPermission()) return false;
       await _ios.invokeMethod('test', sound.name);
       return true;
     }
-    await _plugin.show(
-      id: 1000000000,
-      title: 'Beep',
-      body: 'Test: ${sound.label}',
-      notificationDetails: _details(settings.copyWith(sound: sound), 1),
-    );
+    // Not a notification: Android mutes those that come in quick succession.
+    await _androidApp.invokeMethod('preview', {
+      'sound': sound.file,
+      'alarm': settings.silentBeep && sound != BeepSound.vibrate,
+    });
     return true;
   }
 
