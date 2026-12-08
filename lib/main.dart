@@ -71,24 +71,42 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   final _scheduler = BeepScheduler();
   BeepSettings? _settings;
-  Timer? _clock;
+
+  /// Fires once, at the next beep, so the shown time moves on. Only runs
+  /// while the app is on screen.
+  Timer? _tick;
+  bool _visible = true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Drives the countdown.
-    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_settings?.enabled ?? false) setState(() {});
-    });
     _start();
   }
 
   @override
   void dispose() {
-    _clock?.cancel();
+    _tick?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _armTick() {
+    _tick?.cancel();
+    _tick = null;
+    final s = _settings;
+    if (!_visible || s == null || !s.enabled) return;
+    final now = DateTime.now();
+    final beeps = buildPlan(s, now, limit: 1).beeps;
+    if (beeps.isEmpty) return;
+    _tick = Timer(
+      beeps.first.at.difference(now) + const Duration(seconds: 1),
+      () {
+        if (!mounted) return;
+        setState(() {});
+        _armTick();
+      },
+    );
   }
 
   Future<void> _start() async {
@@ -98,7 +116,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _settings != null) _refresh();
+    _visible = state == AppLifecycleState.resumed;
+    if (_visible && _settings != null) {
+      _refresh();
+    } else {
+      _armTick();
+    }
   }
 
   /// Loads the latest settings and schedules again, which also tops up
@@ -107,6 +130,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final settings = await _scheduler.load();
     if (!mounted) return;
     setState(() => _settings = settings);
+    _armTick();
     await _run(_scheduler.apply(settings));
   }
 
@@ -116,6 +140,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       updatedAt: DateTime.now().millisecondsSinceEpoch,
     );
     setState(() => _settings = stamped);
+    _armTick();
     await _run(_scheduler.apply(stamped));
   }
 
@@ -228,11 +253,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   String _formatClock(DateTime at) => _formatTime(at.hour * 60 + at.minute);
 
-  Widget _timer(BeepSettings s) {
+  Widget _status(BeepSettings s) {
     if (!s.enabled) {
-      return TimerCard(
+      return StatusCard(
         running: false,
-        progress: 0,
         headline: 'Off',
         caption: 'Every ${s.intervalMinutes} min',
         onToggle: _toggle,
@@ -241,9 +265,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final now = DateTime.now();
     final plan = buildPlan(s, now, limit: _scheduler.limit);
     if (plan.beeps.isEmpty) {
-      return TimerCard(
+      return StatusCard(
         running: true,
-        progress: 0,
         headline: 'No Days',
         caption: 'Choose a day under Repeat',
         onToggle: _toggle,
@@ -251,28 +274,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
 
     final next = plan.beeps.first.at;
-    final left = next.difference(now);
-    final interval = Duration(minutes: s.intervalMinutes);
-    // Further away than one interval means we are outside active hours.
-    final counting = left <= interval;
-    final seconds = (left.inMilliseconds / 1000).ceil();
-    final hours = seconds ~/ 3600;
-    final countdown = [
-      if (hours > 0) '$hours',
-      '${seconds % 3600 ~/ 60}'.padLeft(2, '0'),
-      '${seconds % 60}'.padLeft(2, '0'),
-    ].join(':');
     final last = plan.beeps.last.at;
-
-    return TimerCard(
+    final today = next.day == now.day && next.difference(now).inHours < 24;
+    return StatusCard(
       running: true,
-      progress: counting
-          ? 1 - left.inMilliseconds / interval.inMilliseconds
-          : 0,
-      headline: counting ? countdown : _formatClock(next),
-      caption: counting
-          ? 'Next beep at ${_formatClock(next)}'
-          : 'Resumes ${_short(next.weekday)}',
+      headline: _formatClock(next),
+      caption: today
+          ? 'Next beep, then every ${s.intervalMinutes} min'
+          : 'Next beep on ${_dayNames[next.weekday - 1]}',
       notice: plan.repeat == BeepRepeat.none
           ? 'Scheduled until ${_short(last.weekday)} ${_formatClock(last)}. '
                 'Open the app before then.'
@@ -312,7 +321,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   minimum: const EdgeInsets.only(bottom: 24),
                   sliver: SliverList.list(
                     children: [
-                      _timer(s),
+                      _status(s),
                       _intervalSection(s),
                       _scheduleSection(s),
                       _soundSection(s),

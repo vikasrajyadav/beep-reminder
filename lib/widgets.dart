@@ -1,15 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 const accentColor = CupertinoColors.systemIndigo;
 
-/// The status card: a ring that fills up until the next beep, and Start/Stop.
-class TimerCard extends StatelessWidget {
-  const TimerCard({
+/// The status card: what happens next, and Start/Stop. Static: it only
+/// changes when the settings change or a beep happens.
+class StatusCard extends StatelessWidget {
+  const StatusCard({
     super.key,
     required this.running,
-    required this.progress,
     required this.headline,
     required this.caption,
     required this.onToggle,
@@ -17,9 +15,6 @@ class TimerCard extends StatelessWidget {
   });
 
   final bool running;
-
-  /// 0 to 1.
-  final double progress;
   final String headline;
   final String caption;
   final String? notice;
@@ -33,59 +28,36 @@ class TimerCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
       decoration: BoxDecoration(
         color: resolve(CupertinoColors.secondarySystemGroupedBackground),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
-          SizedBox.square(
-            dimension: 220,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: progress),
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOut,
-              builder: (context, value, child) => CustomPaint(
-                painter: _RingPainter(
-                  value,
-                  track: resolve(CupertinoColors.systemFill),
-                  fill: resolve(accentColor),
-                ),
-                child: child,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(26),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Shrinks instead of overflowing with large system fonts.
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          headline,
-                          style: TextStyle(
-                            color: resolve(CupertinoColors.label),
-                            fontSize: 48,
-                            fontWeight: FontWeight.w300,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      caption,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: secondary, fontSize: 15),
-                    ),
-                  ],
-                ),
+          Icon(
+            running ? CupertinoIcons.bell_fill : CupertinoIcons.bell_slash,
+            size: 44,
+            color: running ? resolve(accentColor) : secondary,
+          ),
+          const SizedBox(height: 12),
+          // Shrinks instead of overflowing with large system fonts.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              headline,
+              style: TextStyle(
+                color: resolve(CupertinoColors.label),
+                fontSize: 44,
+                fontWeight: FontWeight.w300,
               ),
             ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            caption,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: secondary, fontSize: 15),
           ),
           if (notice != null) ...[
             const SizedBox(height: 14),
@@ -120,33 +92,6 @@ class TimerCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.progress, {required this.track, required this.fill});
-
-  final double progress;
-  final Color track;
-  final Color fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const width = 8.0;
-    final rect = (Offset.zero & size).deflate(width / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round
-      ..color = track;
-    canvas.drawArc(rect, 0, math.pi * 2, false, paint);
-    if (progress <= 0) return;
-    paint.color = fill;
-    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * progress, false, paint);
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.track != track || old.fill != fill;
 }
 
 /// An iOS bottom sheet with Cancel and Done around a wheel picker.
