@@ -1,4 +1,4 @@
-package com.beepreminder.beep_reminder
+package io.github.vikasrajyadav.beepreminder
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -18,8 +18,9 @@ Get the APK from the
 open it on your phone and allow installing from that source. It works on
 Android 7.0 or newer.
 
-The APK is signed with a debug key, not a permanent release key. A later
-version may need you to uninstall this one first.
+From 1.0.1 the APK is signed with the project's release key. If you installed
+1.0.0, uninstall it: later versions have a new app ID and install as a separate
+app, so keeping both would give you double beeps.
 
 ## Status
 
@@ -58,6 +59,26 @@ $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 On some phones (Xiaomi, Oppo, Vivo, Samsung) also set the app's battery use to
 "Unrestricted", or the system may delay beeps.
 
+## Release signing (maintainers)
+
+Android only installs an update over an app signed with the same key. Create
+that key once, on the machine that builds releases:
+
+```powershell
+.\tool\create_signing_key.ps1
+```
+
+It asks you for a password, stores the key in `~\.android-keys`, and writes
+`android\key.properties` (ignored by git). Back up both the key file and the
+password. Release builds then use it automatically:
+
+```powershell
+flutter build apk --release
+```
+
+Without `key.properties`, for example in a fresh clone, release builds are
+signed with the debug key.
+
 ## iPhone (on a Mac)
 
 Needs Xcode and Flutter on the Mac. Clone this repository, then:
@@ -85,7 +106,7 @@ flutter run --release
 4. Select `ios/Runner/BeepSettings.swift` and, in the File inspector under
    Target Membership, also tick the watch target.
 5. Watch target > General: set Minimum Deployments to watchOS 10, and Version
-   and Build to match Runner (1.0.0 and 1). Choose your Team under Signing.
+   and Build to match Runner (1.0.1 and 2). Choose your Team under Signing.
 6. Runner target > Build Phases: drag **Embed Watch Content** above
    **Thin Binary** (otherwise Xcode reports a dependency cycle).
 7. In the watch target's `Assets.xcassets` > AppIcon, drag in
