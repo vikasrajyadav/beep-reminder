@@ -78,7 +78,9 @@ class BeepSettings {
     'endMinute': endMinute,
     'days': days.toList()..sort(),
     'sound': sound.name,
-    'silentBeep': silentBeep,
+    // Renamed from 'silentBeep' in 1.0.3, so that phones updating from older
+    // versions, which defaulted to vibrate, now beep when silent.
+    'beepWhenSilent': silentBeep,
     'updatedAt': updatedAt,
   };
 
@@ -91,7 +93,7 @@ class BeepSettings {
       endMinute: map['endMinute'] as int,
       days: (map['days'] as List).cast<int>().toSet(),
       sound: BeepSound.values.byName(map['sound'] as String),
-      silentBeep: map['silentBeep'] as bool? ?? true,
+      silentBeep: map['beepWhenSilent'] as bool? ?? true,
       updatedAt: map['updatedAt'] as int,
     );
   }

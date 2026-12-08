@@ -176,7 +176,7 @@ object Beeper {
         // Set the next alarm first, so the chain continues even if playing fails.
         scheduleNext(context)
         val pending = receiver.goAsync()
-        play(context, settings.optString("sound"), settings.optBoolean("silentBeep")) {
+        play(context, settings.optString("sound"), settings.optBoolean("beepWhenSilent", true)) {
             pending.finish()
         }
     }
