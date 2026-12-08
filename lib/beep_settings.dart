@@ -24,7 +24,7 @@ class BeepSettings {
     this.endMinute = 18 * 60,
     this.days = allDays,
     this.sound = BeepSound.beep,
-    this.silentBeep = false,
+    this.silentBeep = true,
     this.updatedAt = 0,
   });
 
@@ -91,7 +91,7 @@ class BeepSettings {
       endMinute: map['endMinute'] as int,
       days: (map['days'] as List).cast<int>().toSet(),
       sound: BeepSound.values.byName(map['sound'] as String),
-      silentBeep: map['silentBeep'] as bool? ?? false,
+      silentBeep: map['silentBeep'] as bool? ?? true,
       updatedAt: map['updatedAt'] as int,
     );
   }

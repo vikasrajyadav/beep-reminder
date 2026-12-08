@@ -4,7 +4,6 @@ Apache License 2.0:
 - AndroidX libraries (androidx.*), The Android Open Source Project
 - Kotlin standard library, kotlinx.coroutines, kotlinx.serialization and
   JetBrains annotations, JetBrains s.r.o. and contributors
-- Gson and Error Prone annotations, Google Inc.
 - Guava ListenableFuture, The Guava Authors
 - Okio, Square, Inc.
 - ReLinker, KeepSafe Software, Inc.
@@ -13,10 +12,6 @@ Apache License 2.0:
 BSD 3-Clause:
 - Protocol Buffers (inside AndroidX DataStore), Google Inc.
   https://github.com/protocolbuffers/protobuf/blob/main/LICENSE
-
-GNU GPL version 2 with the Classpath Exception:
-- desugar_jdk_libs 2.1.4, source and license at
-  https://github.com/google/desugar_jdk_libs
 
 Apache License
                            Version 2.0, January 2004

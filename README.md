@@ -28,17 +28,26 @@ app, so keeping both would give you double beeps.
 - **iPhone and Apple Watch:** the code is written but has not been compiled or
   tested yet. Expect to fix some errors. Reports and pull requests are welcome.
 
-## Silent mode (Android)
+## How it beeps (Android)
 
-Choose under "When phone is silent":
+Each beep is a sound only, with no notification. The app sets one alarm clock
+alarm at a time (Android's highest priority, which fires on time even in deep
+sleep), plays the beep when it goes off and sets the next one. Nothing runs
+between beeps, and the schedule survives restarts and app updates.
 
-- **Vibrate**: no sound. A short buzz when the phone is on Vibrate. A fully
-  muted phone neither sounds nor vibrates.
-- **Short Beep**: plays through the alarm channel at alarm volume, even when
-  the phone is muted (and with the ringer on, too).
+Under "When phone is silent":
 
-Do Not Disturb settings still apply. iPhone and Apple Watch only vibrate in
-silent mode.
+- **Short Beep** (default): plays at alarm volume, even when the phone is
+  muted (and with the ringer on, too). Do Not Disturb applies its setting for
+  alarms.
+- **Vibrate**: follows the ringer. A short buzz on Vibrate, nothing when fully
+  muted.
+
+When you press Start, the app asks Android to leave it out of battery
+optimization. The Reliability section shows whether that is on.
+
+On iPhone, apps can only make a sound in the background through a
+notification, and with the silent switch on it only vibrates.
 
 ## Android (from Windows)
 
@@ -56,8 +65,9 @@ same PowerShell window and run again:
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 ```
 
-On some phones (Xiaomi, Oppo, Vivo, Samsung) also set the app's battery use to
-"Unrestricted", or the system may delay beeps.
+On some phones (Xiaomi, Oppo, Vivo, Samsung, OnePlus) also allow the app to
+run in the background in the phone's own battery settings, or the system may
+stop beeps. Force-stopping the app cancels beeps until you open it again.
 
 ## Release signing (maintainers)
 
@@ -133,17 +143,17 @@ doesn't (for example 15 min, 9-6, weekdays only on iPhone), the app shows
 "Scheduled until ..." and must be opened before then. Every day 9-6 at 15 min
 (the default) fits on both.
 
-## App icon
+## App icon and sounds
 
-Original artwork for this project. To change it, edit `tool/make_icons.py` and
-run it (needs Python with Pillow):
+Both are original, made for this project by scripts in `tool/`. To change
+them, edit the script and run it (the icon needs Python with Pillow):
 
 ```sh
 python tool/make_icons.py
+python tool/make_sounds.py
 ```
 
 ## License
 
-[MIT](LICENSE). Credits and third-party licenses are in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The beep sound is from
-[Itsycal](https://github.com/sfsam/Itsycal) by Sanjay Madan.
+[MIT](LICENSE). Third-party licenses are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

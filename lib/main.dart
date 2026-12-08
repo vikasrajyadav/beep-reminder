@@ -72,6 +72,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final _scheduler = BeepScheduler();
   BeepSettings? _settings;
 
+  /// Android: battery optimization is off for this app.
+  bool _batteryExempt = true;
+
   /// Fires once, at the next beep, so the shown time moves on. Only runs
   /// while the app is on screen.
   Timer? _tick;
@@ -128,8 +131,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   /// non-repeating beeps.
   Future<void> _refresh() async {
     final settings = await _scheduler.load();
+    final exempt = await _scheduler.batteryExempt();
     if (!mounted) return;
-    setState(() => _settings = settings);
+    setState(() {
+      _settings = settings;
+      _batteryExempt = exempt;
+    });
     _armTick();
     await _run(_scheduler.apply(settings));
   }
@@ -182,6 +189,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
     HapticFeedback.mediumImpact();
     await _change(_settings!.copyWith(enabled: !settings.enabled));
+    // Battery saving is the usual reason beeps stop. The answer shows up
+    // when the app resumes after Android's dialog.
+    if (!settings.enabled && !_batteryExempt) {
+      await _scheduler.requestBatteryExemption();
+    }
   }
 
   Future<void> _preview(BeepSound sound) async {
@@ -282,7 +294,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       caption: today
           ? 'Next beep, then every ${s.intervalMinutes} min'
           : 'Next beep on ${_dayNames[next.weekday - 1]}',
-      notice: plan.repeat == BeepRepeat.none
+      notice: Platform.isIOS && plan.repeat == BeepRepeat.none
           ? 'Scheduled until ${_short(last.weekday)} ${_formatClock(last)}. '
                 'Open the app before then.'
           : null,
@@ -326,6 +338,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       _scheduleSection(s),
                       _soundSection(s),
                       _silentSection(s),
+                      if (Platform.isAndroid) _reliabilitySection(),
                     ],
                   ),
                 ),
@@ -454,6 +467,36 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ],
             ),
           ),
+      ],
+    );
+  }
+
+  Widget _reliabilitySection() {
+    return Section(
+      header: 'Reliability',
+      footer: _batteryExempt
+          ? 'Android will not pause beeps to save battery. If your phone has '
+                'its own battery saver (Xiaomi, Samsung, Oppo, Vivo, OnePlus), '
+                'also allow the app to run in the background there.'
+          : 'Battery saving can delay or stop beeps. Tap above and choose '
+                'Allow.',
+      children: [
+        CupertinoListTile(
+          title: const Text('Battery optimization'),
+          additionalInfo: Text(_batteryExempt ? 'Off' : 'On'),
+          trailing: _batteryExempt
+              ? const Icon(
+                  CupertinoIcons.check_mark_circled_solid,
+                  color: CupertinoColors.systemGreen,
+                  semanticLabel: 'Beeps are protected',
+                )
+              : const Icon(
+                  CupertinoIcons.exclamationmark_triangle_fill,
+                  color: CupertinoColors.systemOrange,
+                  semanticLabel: 'Beeps may be delayed',
+                ),
+          onTap: _batteryExempt ? null : _scheduler.requestBatteryExemption,
+        ),
       ],
     );
   }

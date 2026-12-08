@@ -8,9 +8,6 @@ import 'widgets.dart';
 /// Flutter collects package licenses itself. Bundled files must be added here.
 void registerAssetLicenses() {
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(const [
-      'Itsycal (beep sound)',
-    ], await rootBundle.loadString('assets/licenses/itsycal.txt'));
     // Native Android libraries are not in Flutter's list.
     if (defaultTargetPlatform == TargetPlatform.android) {
       yield LicenseEntryWithLineBreaks(const [
@@ -31,18 +28,6 @@ class AboutPage extends StatelessWidget {
       child: SafeArea(
         child: ListView(
           children: [
-            const Section(
-              header: 'Credits',
-              footer:
-                  'The "Beep" sound is from Itsycal by Sanjay Madan, used under '
-                  'the MIT License, found through the Calendo project.',
-              children: [
-                CupertinoListTile(
-                  title: Text('Beep sound'),
-                  additionalInfo: Text('Sanjay Madan'),
-                ),
-              ],
-            ),
             Section(
               header: 'Legal',
               footer: 'This app collects no data.',
